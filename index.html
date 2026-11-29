@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <title>Marcador Pádel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{
   --bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#eef2fa;--muted:#8b97b0;
@@ -410,6 +414,7 @@ $('#bNew').onclick=()=>{
 };
 
 render();setStatus();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

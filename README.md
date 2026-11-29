@@ -15,6 +15,13 @@ En el reloj, el título de la canción muestra `juegos · puntos` (por ejemplo `
 2. Ábrela en **Chrome para Android** y pulsa **Empezar**. Tiene que aparecer una notificación de música.
 3. Usa los botones de música del reloj. La línea «Último botón», abajo a la derecha, confirma lo que llega.
 
+## Instalarla como app (funciona sin internet)
+1. Abre la URL en Chrome para Android.
+2. Pulsa ⋮ → **Añadir a pantalla de inicio** → **Instalar**.
+3. Ábrela desde el icono. Se abre a pantalla completa y ya no necesita conexión.
+
+Para publicar cambios, sube `VERSION` en `sw.js`. Los móviles descargan la versión nueva la siguiente vez que abren la app con conexión.
+
 ## Reglas
 - Punto de oro, punto estrella o ventaja clásica.
 - Partido a 1, 3 o 5 sets.
