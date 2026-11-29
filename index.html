@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>Marcador Pádel</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#eef2fa;--muted:#8b97b0;
+  --a:#b6f23a;--b:#ff9a3c;--danger:#ff5d5d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+
+header{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 0;flex-wrap:wrap;min-height:48px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px;
+  font-size:clamp(14px,3.2vmin,26px);font-variant-numeric:tabular-nums;color:var(--muted)}
+.chip.cur{color:var(--text);border-color:#3a5080}
+.chip b.wa{color:var(--a)} .chip b.wb{color:var(--b)}
+.chip sup{font-size:.6em}
+.tag{font-size:clamp(12px,2.6vmin,20px);color:#0b1220;background:#ffd84a;border-radius:8px;padding:3px 8px;font-weight:700}
+
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
+@media (orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+.team{background:var(--panel);border:2px solid var(--line);border-radius:18px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer;transition:transform .08s}
+.team:active{transform:scale(.985)}
+.team.A{border-color:color-mix(in srgb,var(--a) 35%,var(--line))}
+.team.B{border-color:color-mix(in srgb,var(--b) 35%,var(--line))}
+.team.flash{animation:fl .5s}
+@keyframes fl{0%{background:#2a3a5c}100%{background:var(--panel)}}
+.name{font-size:clamp(16px,4.5vmin,40px);font-weight:600;display:flex;align-items:center;gap:10px;max-width:95%}
+.name .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.A .name{color:var(--a)} .B .name{color:var(--b)}
+.srv{width:.7em;height:.7em;border-radius:50%;background:#ffd84a;box-shadow:0 0 12px #ffd84a;visibility:hidden;flex:none}
+.srv.on{visibility:visible}
+.pts{font-size:clamp(80px,34vmin,360px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.gms{font-size:clamp(14px,3.5vmin,30px);color:var(--muted)}
+.gms b{color:var(--text);font-size:1.6em;font-variant-numeric:tabular-nums;margin-left:6px}
+
+#banner{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;
+  background:#ffd84a;color:#0b1220;font-weight:800;font-size:clamp(22px,7vmin,64px);padding:16px 28px;border-radius:18px;
+  transition:.25s;text-align:center;box-shadow:0 10px 40px #0008;z-index:5}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+footer{display:flex;gap:8px;align-items:center;padding:8px 0;flex-wrap:wrap}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;font-size:15px;cursor:pointer}
+button:active{background:#1c2844}
+button.pri{background:var(--a);color:#0b1220;border:0;font-weight:700}
+#status{flex:1;min-width:160px;font-size:12px;color:var(--muted);text-align:right;line-height:1.35}
+#status .ok{color:var(--a)} #status .bad{color:var(--danger)}
+
+#start{position:fixed;inset:0;background:#0b1220f2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;z-index:10;padding:24px;text-align:center}
+#start h1{margin:0;font-size:28px}
+#start p{margin:0;color:var(--muted);max-width:520px;line-height:1.5}
+#start .map{display:grid;grid-template-columns:auto auto;gap:6px 14px;text-align:left;font-size:15px}
+#start .map span:nth-child(odd){color:var(--muted)}
+#start button{font-size:20px;padding:16px 36px}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(460px,94vw);max-height:90dvh}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 12px;font-size:20px}
+.row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.row.inline{flex-direction:row;align-items:center;gap:10px;color:var(--text)}
+input[type=text],select{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px}
+input[type=checkbox]{width:20px;height:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns{display:flex;gap:8px;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.danger{color:var(--danger);border-color:#5a2a2a}
+</style>
+</head>
+<body>
+
+<header id="sets"></header>
+
+<main>
+  <section class="team A" data-t="0">
+    <div class="name"><span class="srv"></span><span class="nm"></span></div>
+    <div class="pts">0</div>
+    <div class="gms">Juegos<b>0</b></div>
+  </section>
+  <section class="team B" data-t="1">
+    <div class="name"><span class="srv"></span><span class="nm"></span></div>
+    <div class="pts">0</div>
+    <div class="gms">Juegos<b>0</b></div>
+  </section>
+</main>
+
+<footer>
+  <button id="bUndo">↶ Deshacer</button>
+  <button id="bServe">Saque ⇄</button>
+  <button id="bCfg">⚙ Ajustes</button>
+  <div id="status"></div>
+</footer>
+
+<div id="banner"></div>
+
+<div id="start">
+  <h1>🎾 Marcador de pádel</h1>
+  <p>Al pulsar «Empezar» el móvil reproduce un audio silencioso. Así el reloj lo trata como música y sus botones controlan el marcador.</p>
+  <div class="map">
+    <span>▶︎/⏸ Play/pausa</span><span id="mapA">Punto Nosotros</span>
+    <span>⏭ Siguiente</span><span id="mapB">Punto Ellos</span>
+    <span>⏮ Anterior</span><span>Deshacer</span>
+  </div>
+  <button class="pri" id="bStart">Empezar</button>
+</div>
+
+<dialog id="dlg">
+  <h2>Ajustes</h2>
+  <div class="two">
+    <label class="row">Pareja 1 (play/pausa)<input type="text" id="cA" maxlength="14"></label>
+    <label class="row">Pareja 2 (siguiente)<input type="text" id="cB" maxlength="14"></label>
+  </div>
+  <label class="row">En 40-40
+    <select id="cDeuce">
+      <option value="oro">Punto de oro (el siguiente punto gana)</option>
+      <option value="estrella">Punto estrella (2 ventajas, luego punto decisivo)</option>
+      <option value="ventaja">Ventaja clásica</option>
+    </select>
+  </label>
+  <div class="two">
+    <label class="row">Partido
+      <select id="cBest"><option value="1">1 set</option><option value="3">Mejor de 3</option><option value="5">Mejor de 5</option></select>
+    </label>
+    <label class="row">Set decisivo
+      <select id="cFinal"><option value="super">Súper tie-break a 10</option><option value="normal">Set normal</option></select>
+    </label>
+  </div>
+  <label class="row">Saca primero (partido nuevo)
+    <select id="cFirst"><option value="0">Pareja 1</option><option value="1">Pareja 2</option></select>
+  </label>
+  <label class="row inline"><input type="checkbox" id="cVoice"> Cantar el punto por voz</label>
+  <label class="row inline"><input type="checkbox" id="cSwap"> Intercambiar botones (play = Pareja 2)</label>
+  <div class="btns">
+    <button class="danger" id="bNew">Nuevo partido</button>
+    <button class="pri" id="bSave">Guardar</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const DEF={deuce:'oro',bestOf:3,finalSet:'super',names:['Nosotros','Ellos'],voice:true,swap:false,firstServer:0};
+
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(){try{
+  localStorage.setItem('padel.cfg',JSON.stringify(cfg));
+  localStorage.setItem('padel.state',JSON.stringify(S));
+  localStorage.setItem('padel.hist',JSON.stringify(hist));
+}catch(e){}}
+
+let cfg=Object.assign({},DEF,load('padel.cfg')||{});
+function newMatch(){return {sets:[],games:[0,0],pts:[0,0],tb:0,deuce:0,server:cfg.firstServer,tbFirst:null,winner:null}}
+let S=load('padel.state')||newMatch();
+let hist=load('padel.hist')||[];   // undo stack (unlimited)
+
+/* ---------- Reglas ---------- */
+function serverNow(){
+  if(!S.tb) return S.server;
+  const n=S.pts[0]+S.pts[1];          // TB: saca 1 punto, luego cada 2
+  return Math.floor((n+1)/2)%2===0?S.tbFirst:1-S.tbFirst;
+}
+function setsWon(){const w=[0,0];S.sets.forEach(r=>w[r.g[0]>r.g[1]?0:1]++);return w}
+
+function point(w){
+  if(S.winner!==null) return;
+  hist.push(JSON.stringify(S));
+  const l=1-w,p=S.pts,ev={};
+  if(S.tb){
+    p[w]++;
+    if(p[w]>=S.tb && p[w]-p[l]>=2) winGame(w,ev);
+    else if((p[0]+p[1])%6===0) ev.change=true;
+  }else{
+    const even=p[0]===p[1]&&p[0]>=3;
+    const decisive=even&&(cfg.deuce==='oro'||(cfg.deuce==='estrella'&&S.deuce>=3));
+    p[w]++;
+    if(decisive||(p[w]>=4&&p[w]-p[l]>=2)) winGame(w,ev);
+    else if(p[0]===p[1]&&p[0]>=3) S.deuce++;
+  }
+  save();render();flashTeam(w);announce(w,ev);
+}
+
+function winGame(w,ev){
+  const l=1-w;ev.game=true;
+  if(S.tb===10){endSet(w,{g:[...S.pts],sup:true},ev);return}
+  S.games[w]++;
+  if(S.tb===7){endSet(w,{g:[...S.games],tb:Math.min(...S.pts)},ev);return}
+  S.pts=[0,0];S.deuce=0;
+  const g=S.games;
+  if(g[w]>=6&&g[w]-g[l]>=2){endSet(w,{g:[...g]},ev);return}
+  S.server=1-S.server;
+  if((g[0]+g[1])%2===1) ev.change=true;
+  if(g[0]===6&&g[1]===6){S.tb=7;S.tbFirst=S.server;ev.tbStart=true}
+}
+
+function endSet(w,rec,ev){
+  ev.set=true;
+  const total=rec.sup?1:rec.g[0]+rec.g[1];
+  S.sets.push(rec);
+  S.server=S.tb?1-S.tbFirst:1-S.server;
+  S.tb=0;S.tbFirst=null;S.pts=[0,0];S.deuce=0;S.games=[0,0];
+  if(setsWon()[w]>=Math.ceil(cfg.bestOf/2)){S.winner=w;ev.match=true;return}
+  if(total%2===1) ev.change=true;
+  if(cfg.finalSet==='super'&&S.sets.length===cfg.bestOf-1){S.tb=10;S.tbFirst=S.server;ev.superStart=true}
+}
+
+function undo(){
+  if(!hist.length){say('Nada que deshacer');return}
+  S=JSON.parse(hist.pop());save();render();
+  say('Deshecho. '+scoreSpeech());
+}
+function toggleServe(){
+  hist.push(JSON.stringify(S));
+  if(S.tb) S.tbFirst=1-S.tbFirst; else S.server=1-S.server;
+  save();render();say('Saca '+cfg.names[serverNow()]);
+}
+
+/* ---------- Textos ---------- */
+function ptsText(){
+  const p=S.pts;
+  if(S.tb) return [String(p[0]),String(p[1])];
+  const L=['0','15','30','40'];
+  if(p[0]>=3&&p[1]>=3){if(p[0]===p[1])return['40','40'];return p[0]>p[1]?['AD','40']:['40','AD']}
+  return [L[p[0]],L[p[1]]];
+}
+function setsText(){return S.sets.map(r=>r.sup?`[${r.g[0]}-${r.g[1]}]`:`${r.g[0]}-${r.g[1]}${r.tb!=null?'('+r.tb+')':''}`).join(' ')}
+function pointSpeech(){
+  const p=S.pts,N=cfg.names;
+  if(S.tb){const a=p[0],b=p[1];return a===b?`${a} iguales`:`${Math.max(a,b)} a ${Math.min(a,b)}, ${N[a>b?0:1]}`}
+  const W=['nada','quince','treinta','cuarenta'];
+  if(p[0]>=3&&p[1]>=3){
+    if(p[0]===p[1]){
+      if(cfg.deuce==='oro')return'Punto de oro';
+      if(cfg.deuce==='estrella'&&S.deuce>=3)return'Punto estrella';
+      return'Iguales';
+    }
+    return'Ventaja '+N[p[0]>p[1]?0:1];
+  }
+  const s=serverNow(),r=1-s;
+  return p[s]===p[r]?`${W[p[s]]} iguales`:`${W[p[s]]} ${W[p[r]]}`;
+}
+function gamesSpeech(){
+  const g=S.games;
+  return g[0]===g[1]?`${g[0]} iguales`:`${Math.max(...g)} a ${Math.min(...g)}, ${cfg.names[g[0]>g[1]?0:1]}`;
+}
+function scoreSpeech(){
+  if(S.winner!==null) return 'Gana '+cfg.names[S.winner];
+  if(!S.tb&&S.pts[0]===0&&S.pts[1]===0) return 'Juegos '+gamesSpeech();
+  return pointSpeech();
+}
+function announce(w,ev){
+  const N=cfg.names;let t,b='';
+  if(ev.match){t=`Juego, set y partido. Gana ${N[w]}. ${setsText().replace(/[\[\]]/g,'')}`;b='🏆 Gana '+N[w]}
+  else if(ev.set){t=`Set para ${N[w]}`+(ev.superStart?'. Súper tie-break':'');b='Set '+N[w]}
+  else if(ev.game){t=`Juego ${N[w]}. ${gamesSpeech()}`+(ev.tbStart?'. Tie-break':'')}
+  else t=pointSpeech();
+  if(ev.change){t+='. Cambio de lado';b=b?b+' · Cambio de lado':'↔ Cambio de lado'}
+  if(ev.tbStart&&!b)b='Tie-break';
+  say(t);if(b)banner(b);
+}
+
+/* ---------- Pantalla ---------- */
+function render(){
+  const N=cfg.names,pt=ptsText(),srv=serverNow(),won=setsWon();
+  document.querySelectorAll('.team').forEach((el,i)=>{
+    el.querySelector('.nm').textContent=N[i];
+    el.querySelector('.pts').textContent=S.winner!==null?(S.winner===i?'🏆':''):pt[i];
+    el.querySelector('.gms').innerHTML=(S.tb===10?'Sets':'Juegos')+'<b>'+(S.tb===10?won[i]:S.games[i])+'</b>';
+    el.querySelector('.srv').classList.toggle('on',S.winner===null&&srv===i);
+  });
+  const h=$('#sets');h.innerHTML='';
+  S.sets.forEach((r,i)=>{
+    const c=document.createElement('span');c.className='chip';
+    const wa=r.g[0]>r.g[1];
+    c.innerHTML=(r.sup?'[':'')+`<b class="${wa?'wa':''}">${r.g[0]}</b>-<b class="${wa?'':'wb'}">${r.g[1]}</b>`+(r.sup?']':'')+(r.tb!=null?`<sup>${r.tb}</sup>`:'');
+    h.appendChild(c);
+  });
+  if(S.winner===null&&S.tb!==10){
+    const c=document.createElement('span');c.className='chip cur';c.textContent=`${S.games[0]}-${S.games[1]}`;h.appendChild(c);
+  }
+  if(S.tb){const t=document.createElement('span');t.className='tag';t.textContent=S.tb===10?'SÚPER TIE-BREAK':'TIE-BREAK';h.appendChild(t)}
+  $('#mapA').textContent='Punto '+N[cfg.swap?1:0];
+  $('#mapB').textContent='Punto '+N[cfg.swap?0:1];
+  updateMedia();
+}
+function flashTeam(i){const el=document.querySelectorAll('.team')[i];el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+let bTimer;
+function banner(t){const b=$('#banner');b.textContent=t;b.classList.add('show');clearTimeout(bTimer);bTimer=setTimeout(()=>b.classList.remove('show'),3000)}
+
+/* ---------- Voz ---------- */
+function say(t){
+  if(!cfg.voice||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.05;u.onend=keepPlaying;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- Reproductor falso (MediaSession) ---------- */
+const audio=new Audio();
+audio.loop=true;
+function noiseWav(sec=10,rate=8000){        // ruido casi nulo: inaudible, pero el sistema lo trata como audio
+  const n=sec*rate,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,(Math.random()*4-2)|0,true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+audio.src=noiseWav();
+audio.addEventListener('pause',()=>{setStatus();setTimeout(keepPlaying,300)});
+audio.addEventListener('playing',setStatus);
+
+function keepPlaying(){
+  if(!started)return;
+  audio.play().catch(()=>{});
+  if(navigator.mediaSession)navigator.mediaSession.playbackState='playing';
+}
+
+let lastAct=0,lastBtn='—';
+function watchButton(kind,raw){
+  lastBtn=raw+' '+new Date().toLocaleTimeString();
+  const now=Date.now();
+  if(now-lastAct<600){setStatus();return}   // evita dobles eventos
+  lastAct=now;keepPlaying();
+  if(kind==='prev')undo();
+  else{let w=kind==='pp'?0:1;if(cfg.swap)w=1-w;point(w)}
+  setStatus();
+}
+function setupMedia(){
+  const ms=navigator.mediaSession;if(!ms)return;
+  const H=(a,k)=>{try{ms.setActionHandler(a,()=>watchButton(k,a))}catch(e){}};
+  H('play','pp');H('pause','pp');H('nexttrack','next');H('previoustrack','prev');
+  try{ms.setActionHandler('stop',()=>{lastBtn='stop';setStatus();keepPlaying()})}catch(e){}
+}
+
+const cv=document.createElement('canvas');cv.width=cv.height=512;
+function artwork(t,sub,pts){
+  const c=cv.getContext('2d');
+  c.fillStyle='#0b1220';c.fillRect(0,0,512,512);
+  c.textAlign='center';c.fillStyle='#8b97b0';c.font='600 40px system-ui,sans-serif';c.fillText(sub,256,80,480);
+  c.fillStyle='#eef2fa';c.font='800 150px system-ui,sans-serif';c.fillText(t,256,250,490);
+  c.fillStyle='#ffd84a';c.font='800 120px system-ui,sans-serif';c.fillText(pts,256,420,490);
+  try{return cv.toDataURL('image/png')}catch(e){return null}
+}
+function updateMedia(){
+  const ms=navigator.mediaSession;if(!ms||!window.MediaMetadata)return;
+  const N=cfg.names,pt=ptsText(),st=setsText();
+  let title,artist,art;
+  if(S.winner!==null){
+    title='🏆 Gana '+N[S.winner];artist=st;art=artwork('FIN',N[S.winner],st);
+  }else{
+    const sv=N[serverNow()];
+    if(S.tb===10){title=`STB ${pt[0]}-${pt[1]}`;artist=`${st} · saca ${sv}`;art=artwork(`${pt[0]}-${pt[1]}`,'Súper TB',st)}
+    else{
+      title=`${S.games[0]}-${S.games[1]} · ${S.tb?'TB ':''}${pt[0]}-${pt[1]}`;
+      artist=(st?'Sets '+st:'Set '+(S.sets.length+1))+' · saca '+sv;
+      art=artwork(`${S.games[0]}-${S.games[1]}`,st||'Set '+(S.sets.length+1),`${pt[0]}-${pt[1]}`);
+    }
+  }
+  try{ms.metadata=new MediaMetadata({title,artist,album:`${N[0]} vs ${N[1]}`,artwork:art?[{src:art,sizes:'512x512',type:'image/png'}]:[]})}catch(e){}
+}
+
+/* ---------- Pantalla siempre encendida ---------- */
+let wl=null;
+async function wake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wl=await navigator.wakeLock.request('screen')}catch(e){}setStatus()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();keepPlaying()}});
+
+function setStatus(){
+  const ok=started&&!audio.paused;
+  $('#status').innerHTML=
+    `Reloj: <span class="${ok?'ok':'bad'}">${ok?'● conectado (sonando)':'○ audio parado'}</span>`+
+    `${navigator.mediaSession?'':' · <span class="bad">sin MediaSession</span>'}`+
+    `<br>Último botón: ${lastBtn}${wl&&!wl.released?' · pantalla fija':''}`;
+}
+
+/* ---------- Eventos UI ---------- */
+let started=false,lastTap=0;
+document.querySelectorAll('.team').forEach(el=>el.addEventListener('click',()=>{
+  const now=Date.now();if(now-lastTap<300)return;lastTap=now;
+  keepPlaying();point(+el.dataset.t);
+}));
+$('#bUndo').onclick=undo;
+$('#bServe').onclick=toggleServe;
+$('#bStart').onclick=()=>{
+  started=true;$('#start').style.display='none';
+  setupMedia();keepPlaying();wake();render();
+  say('Marcador listo. '+scoreSpeech());
+};
+const dlg=$('#dlg');
+$('#bCfg').onclick=()=>{
+  $('#cA').value=cfg.names[0];$('#cB').value=cfg.names[1];
+  $('#cDeuce').value=cfg.deuce;$('#cBest').value=cfg.bestOf;$('#cFinal').value=cfg.finalSet;
+  $('#cFirst').value=cfg.firstServer;$('#cVoice').checked=cfg.voice;$('#cSwap').checked=cfg.swap;
+  dlg.showModal();
+};
+function readCfg(){
+  cfg.names=[$('#cA').value.trim()||'Pareja 1',$('#cB').value.trim()||'Pareja 2'];
+  cfg.deuce=$('#cDeuce').value;cfg.bestOf=+$('#cBest').value;cfg.finalSet=$('#cFinal').value;
+  cfg.firstServer=+$('#cFirst').value;cfg.voice=$('#cVoice').checked;cfg.swap=$('#cSwap').checked;
+}
+$('#bSave').onclick=()=>{readCfg();save();render();dlg.close();keepPlaying()};
+$('#bNew').onclick=()=>{
+  if(!confirm('¿Empezar un partido nuevo? Se borra el actual.'))return;
+  readCfg();S=newMatch();hist=[];save();render();dlg.close();keepPlaying();say('Partido nuevo. Saca '+cfg.names[S.server]);
+};
+
+render();setStatus();
+</script>
+</body>
+</html>
